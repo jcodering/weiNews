@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#176b59" />
+    <meta name="description" content="WeiNews 智能问答，用自然对话探索问题、梳理思路。" />
+    <title>WeiNews · 智能问答</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#question">跳转到提问框</a>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="会话操作">
+        <a class="brand" href="/" aria-label="WeiNews 首页">
+          <span class="brand-mark" aria-hidden="true">w<span>.</span></span>
+          <span>WeiNews<small>你的智能问答伙伴</small></span>
+        </a>
+        <button id="clear-chat" class="new-chat" type="button" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          开始新对话
+        </button>
+        <a class="knowledge-link" href="/knowledge.html">文档知识库 <span aria-hidden="true">↗</span></a>
+        <div class="sidebar-section">
+          <p class="eyebrow">当前会话</p>
+          <div class="current-chat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-3 3V11.5A7.5 7.5 0 0 1 9.5 4h3a7.5 7.5 0 0 1 7.5 7.5Z" /></svg>
+            <span id="conversation-title">一起探索新的问题</span>
+            <span class="current-dot" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="sidebar-bottom">
+          <div class="tip-card">
+            <span class="tip-heading">好问题，让答案更进一步</span>
+            <p>告诉我你的目标、背景和期望的格式，我会更好地理解你的想法。</p>
+          </div>
+          <div class="privacy-note">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6l8-3Z" /><path d="m8 12 3 3 5-6" /></svg>
+            <span>会话独立 · 支持随时清空</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="workspace" id="main-content">
+        <header class="topbar">
+          <div class="page-title">智能问答 <span>让灵感从对话开始</span></div>
+          <div class="connection" id="connection" role="status">
+            <span class="connection-dot" aria-hidden="true"></span>
+            <span id="connection-label">正在连接</span>
+          </div>
+        </header>
+
+        <div class="chat-scroll" id="chat-scroll">
+          <section class="welcome" id="welcome" aria-labelledby="welcome-title">
+            <div class="welcome-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48"><path d="m24 6 4.8 13.2L42 24l-13.2 4.8L24 42l-4.8-13.2L6 24l13.2-4.8L24 6Z" /><path d="m39 5 1.1 3L43 9l-2.9 1.1L39 13l-1.1-2.9L35 9l2.9-1L39 5Z" /></svg>
+            </div>
+            <p class="welcome-kicker">想法的下一步，从这里开始</p>
+            <h1 id="welcome-title">你好，今天想聊些什么？</h1>
+            <p class="welcome-description">解答疑问、整理思路，或是一起发现新的可能。<br />把问题交给我，让复杂的事情简单一点。</p>
+            <div class="suggestions" aria-label="试试这些问题">
+              <button class="suggestion" type="button" data-question="请用一个生活中的例子，解释什么是大语言模型。" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M8.1 14.5a6 6 0 1 1 7.8 0c-.7.6-.9 1.1-.9 1.5H9c0-.4-.2-.9-.9-1.5Z" /></svg>
+                <strong>理解一个概念</strong><span>用简单的例子，解释复杂的知识</span><span class="suggestion-arrow" aria-hidden="true">↗</span>
+              </button>
+              <button class="suggestion" type="button" data-question="我想开始学习 Java，请帮我制定一份适合零基础的四周学习计划。" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5v17h14V4h-3M9 2h6v5H9zM8 12h8M8 16h5" /></svg>
+                <strong>制定学习计划</strong><span>把想做的事，变成清晰的步骤</span><span class="suggestion-arrow" aria-hidden="true">↗</span>
+              </button>
+              <button class="suggestion" type="button" data-question="北京市明天天气怎么样？出门需要带伞吗？" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></svg>
+                <strong>查询天气预报</strong><span>了解天气变化，安排出行计划</span><span class="suggestion-arrow" aria-hidden="true">↗</span>
+              </button>
+            </div>
+          </section>
+          <section class="transcript" id="transcript" aria-label="对话记录" aria-busy="false" hidden></section>
+        </div>
+
+        <div class="composer-area">
+          <div class="setup-notice" id="setup-notice" hidden>
+            <strong>先连接你的模型服务</strong>
+            <span>完成服务端模型配置后，刷新页面即可开始对话。</span>
+          </div>
+          <p class="error-notice" id="error-notice" role="alert" hidden></p>
+          <form class="composer" id="chat-form">
+            <label class="sr-only" for="question">输入你的问题</label>
+            <textarea id="question" name="message" placeholder="有什么问题，尽管问我…" rows="2" maxlength="8000" aria-describedby="composer-hint" required disabled></textarea>
+            <div class="composer-toolbar">
+              <span id="composer-hint">Enter 发送 <span aria-hidden="true">·</span> Shift + Enter 换行</span>
+              <span id="character-count" aria-label="已输入字符数">0 / 8000</span>
+              <button class="send-button" id="send-button" type="submit" aria-label="发送问题" disabled>
+                <svg class="send-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg>
+                <span class="sending-spinner" aria-hidden="true" hidden></span>
+              </button>
+            </div>
+          </form>
+          <footer class="composer-footer"><span>AI 回答可能存在偏差，请核实重要信息。</span><span id="model-label">WeiNews AI</span></footer>
+        </div>
+        <p id="announcer" class="sr-only" role="status" aria-live="polite"></p>
+      </main>
+    </div>
+  </body>
+</html>

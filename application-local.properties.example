@@ -1,0 +1,14 @@
+# Copy this file to application-local.properties in the project root.
+# The actual local file is ignored by Git and automatically loaded at startup.
+# AI_API_KEY overrides this local fallback if supplied in IDEA or the shell.
+spring.ai.openai.api-key=${AI_API_KEY:replace-with-your-deepseek-api-key}
+
+# Optional local RAG configuration (no effect until copied to the actual local file).
+# Bailian OpenAI-compatible endpoint; set EMBEDDING_BASE_URL to the URL from your console.
+# Beijing example: https://your-workspace-id.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
+# Set DASHSCOPE_API_KEY in IDEA or the shell. This is separate from the DeepSeek key.
+# Start Qdrant using compose.yml.
+app.rag.qdrant-url=${QDRANT_URL:http://127.0.0.1:6333}
+app.rag.embedding-base-url=${EMBEDDING_BASE_URL:}
+app.rag.embedding-model=${EMBEDDING_MODEL:qwen3.7-text-embedding-flash}
+app.rag.embedding-api-key=${EMBEDDING_API_KEY:${DASHSCOPE_API_KEY:}}

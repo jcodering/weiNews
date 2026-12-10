@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#176b59" />
+    <title>知识库 · WeiNews</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/knowledge.css" />
+    <script type="module" src="/knowledge.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#upload-file">跳转到文档上传</a>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="功能导航">
+        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">w<span>.</span></span><span>WeiNews<small>你的智能问答伙伴</small></span></a>
+        <nav class="app-nav">
+          <a href="/">智能问答 <span aria-hidden="true">↗</span></a>
+          <a href="/knowledge.html" aria-current="page">文档知识库 <span aria-hidden="true">↗</span></a>
+        </nav>
+        <div class="sidebar-bottom"><div class="tip-card"><span class="tip-heading">让回答有据可循</span><p>上传业务文档，预览切分结果，再将内容加入知识库。后续对话会自动检索相关资料。</p></div></div>
+      </aside>
+      <main class="workspace kb-workspace">
+        <header class="topbar"><div class="page-title">文档知识库 <span>将你的资料，变成回答的依据</span></div><a class="back-chat" href="/">返回对话 ↗</a></header>
+        <div class="kb-content">
+          <div class="kb-heading"><div><p class="welcome-kicker">KNOWLEDGE LIBRARY</p><h1>让知识，参与每一次对话。</h1><p>从一份文档开始。选择切分方式，确认片段后即可入库。</p></div><span class="kb-count" id="ready-count">0 份已入库</span></div>
+          <div id="service-status" class="service-status" role="status">正在检查知识库服务…</div>
+          <p class="error-notice" id="kb-error" role="alert" hidden></p>
+          <div class="kb-grid">
+            <section class="kb-panel upload-panel" aria-labelledby="upload-title">
+              <div class="panel-heading"><span class="step-number">01</span><div><h2 id="upload-title">添加文档</h2><p>支持 TXT、Markdown、PDF、DOCX，最大10MB</p></div></div>
+              <form id="upload-form">
+                <fieldset id="upload-fields">
+                  <label class="upload-zone" id="upload-zone" for="upload-file">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 15v5h16v-5" /></svg>
+                    <strong id="file-name">点击选择，或将文档拖到这里</strong>
+                    <span>文本型 PDF 可直接解析；扫描件请先进行 OCR</span>
+                    <input type="file" id="upload-file" name="file" accept=".txt,.md,.pdf,.docx" required />
+                  </label>
+                  <div class="field-title">切分方式 <span>选择适合文档的组织方式</span></div>
+                  <div class="strategy-grid" role="radiogroup" aria-label="切分方式">
+                    <label class="strategy-card"><input type="radio" name="strategy" value="FIXED" /><span><strong>固定 Token</strong><small>按统一长度分段，适合快速整理</small></span></label>
+                    <label class="strategy-card"><input type="radio" name="strategy" value="RECURSIVE" checked /><span><strong>递归切分</strong><small>优先保留段落和句子结构</small></span><b>推荐</b></label>
+                    <label class="strategy-card"><input type="radio" name="strategy" value="SEMANTIC" /><span><strong>语义切分</strong><small>根据相邻句子的语义变化分段</small></span></label>
+                    <label class="strategy-card"><input type="radio" name="strategy" value="LLM" /><span><strong>LLM 切分</strong><small>由聊天模型判断主题边界</small></span></label>
+                  </div>
+                  <p class="strategy-hint" id="strategy-hint">按段落、换行、句子逐层切分，在长度限制内合并。</p>
+                  <div class="split-settings">
+                    <label>片段上限（Tokens）<input id="max-tokens" name="maxTokens" type="number" value="512" min="128" max="2048" step="1" required /></label>
+                    <label>重叠（Tokens）<input id="overlap-tokens" name="overlapTokens" type="number" value="64" min="0" max="256" step="1" required /></label>
+                    <label id="semantic-setting" hidden>语义分组阈值<input id="semantic-threshold" name="semanticThreshold" type="number" value="0.75" min="0" max="1" step="0.05" required /></label>
+                  </div>
+                  <p class="field-note">Token 计数使用 cl100k_base，最多30000 tokens / 文档；语义及 LLM 切分不使用重叠。语义切分调用向量模型，LLM 切分调用聊天模型，可能产生费用。</p>
+                  <button class="primary-action" id="preview-button" type="submit">切分并预览 <span aria-hidden="true">→</span></button>
+                </fieldset>
+              </form>
+            </section>
+            <section class="kb-panel preview-panel" aria-labelledby="preview-title">
+              <div class="panel-heading"><span class="step-number">02</span><div><h2 id="preview-title">确认片段，加入知识库</h2><p id="preview-meta">预览完成后，可将这些片段进行向量化入库</p></div></div>
+              <div class="preview-empty" id="preview-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h4" /></svg><strong>你的文档，将在这里展开</strong><span>先选择文档和切分方式，再预览内容。</span></div>
+              <div class="chunk-preview" id="chunk-preview" aria-label="切分片段" hidden></div>
+              <div class="index-footer"><p id="index-status" role="status">预览不会自动写入 Qdrant。</p><button class="primary-action" type="button" id="index-button" disabled>确认入库</button></div>
+            </section>
+          </div>
+          <section class="kb-panel document-panel" aria-labelledby="documents-title">
+            <div class="panel-heading"><span class="step-number">03</span><div><h2 id="documents-title">我的文档</h2><p>只有显示“已入库”的文档会用于后续问答</p></div><button type="button" class="secondary-action" id="refresh-documents">刷新</button></div>
+            <div id="document-list" class="document-list" aria-live="polite">正在加载文档…</div>
+          </section>
+          <p class="library-note">当前为共享知识库：本服务的对话可检索所有已入库文档。原文片段保存在本地及 Qdrant；向量化和回答时，相关文字会发送至你配置的模型服务。</p>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
